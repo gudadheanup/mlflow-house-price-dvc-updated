@@ -78,8 +78,11 @@ with DAG(
         bash_command="python src/train.py",
         cwd=PROJECT,
     )
+     # Register the best run and promote it only if it beats @champion (Module 06)
+    register_model = BashOperator(
+        task_id="register_model",
+        bash_command="python src/register.py",
+        cwd=PROJECT,
+    )
  
-    # -----------------------------
-    # Step 3: The order of the tasks
-    # -----------------------------
-    download_data >> eda_report >> preprocess >> feature_engineering >> split_data >> version_data >> train_models
+    download_data >> eda_report >> preprocess >> feature_engineering >> split_data >> version_data >> train_models >> register_model
