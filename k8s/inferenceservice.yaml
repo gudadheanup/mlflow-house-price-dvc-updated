@@ -1,0 +1,28 @@
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: house-price
+spec:
+  predictor:
+    containers:
+      - name: kserve-container
+        image: house-price-model:v2
+        imagePullPolicy: IfNotPresent
+        ports:
+          - containerPort: 8080
+            protocol: TCP
+        env:
+          - name: MLFLOW_MODELS_WORKERS
+            value: "1"
+        readinessProbe:
+          tcpSocket:          # ready when the server accepts connections on port 8080
+            port: 8080
+          initialDelaySeconds: 20
+          periodSeconds: 5
+        resources:
+  requests:
+    cpu: "250m"
+    memory: "512Mi"
+  limits:
+    cpu: "1"
+    memory: "2.5Gi"

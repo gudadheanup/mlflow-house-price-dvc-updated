@@ -1,0 +1,46 @@
+# Web UI for the house price model, running next to the InferenceService
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: house-price-ui
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: house-price-ui
+  template:
+    metadata:
+      labels:
+        app: house-price-ui
+    spec:
+      containers:
+        - name: ui
+          image: house-price-ui:v1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          env:
+            - name: MODEL_URL       # the model's own Service inside the cluster
+              value: http://house-price-predictor.default.svc.cluster.local/invocations
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: house-price-ui
+spec:
+  selector:
+    app: house-price-ui
+  ports:
+    - port: 80
+      targetPort: 8000
