@@ -16,7 +16,7 @@ spec:
       containers:
         - name: ui
           image: house-price-ui:v1
-          imagePullPolicy: IfNotPresent
+          imagePullPolicy: Never
           ports:
             - containerPort: 8000
           env:
